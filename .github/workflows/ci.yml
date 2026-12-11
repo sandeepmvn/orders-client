@@ -1,0 +1,46 @@
+name: orders-client CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # manual "Run workflow" button
+
+# Least privilege for the GITHUB_TOKEN of THIS repo.
+# packages: read lets it download packages - BUT only after the package owner grants
+# this repo access: Package settings -> Manage Actions access -> Add repository
+# (orders-client, role Read).  (slide 25)
+permissions:
+  contents: read
+  packages: read
+
+env:
+  # nuget.config reads these two environment variables to authenticate to GitHub Packages.
+  GITHUB_USERNAME: ${{ github.actor }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  build-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # Pulls OrdersApi.Contracts from GitHub Packages (everything else from nuget.org).
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      # Shows which package/version was resolved.
+      - name: Show packages
+        run: dotnet list package
+
+      # Run the client against the live API. Override with a repo variable ORDERS_API_URL.
+      - name: Run client
+        run: dotnet run --project src/OrdersClient -c Release --no-build -- ${{ vars.ORDERS_API_URL || 'https://dw200-orders-dotnet-1be2.azurewebsites.net' }}
