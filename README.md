@@ -19,7 +19,7 @@ calls the live Orders API.
 ## Slide 25 - let this repo read the package
 
 GitHub Packages NuGet **always requires authentication**, even for public packages. The
-`GITHUB_TOKEN` of this repo can read the package only after the package owner grants access:
+`GITHUB_TOKEN` of this repo can always read a **public** package (ours is public because it is linked to the public `dotnet-orders-api` repo). If the package is **private or internal**, the package owner must grant access first:
 
 1. github.com/sandeepmvn -> **Packages** -> **OrdersApi.Contracts**
 2. **Package settings** -> **Manage Actions access** -> **Add repository** -> `orders-client` -> role **Read**

@@ -8,7 +8,8 @@ on:
   workflow_dispatch: # manual "Run workflow" button
 
 # Least privilege for the GITHUB_TOKEN of THIS repo.
-# packages: read lets it download packages - BUT only after the package owner grants
+# packages: read lets it download packages. The feed always needs a token (anonymous = 401).
+# PUBLIC package: any repo's GITHUB_TOKEN can read it. PRIVATE/INTERNAL package: the owner must grant
 # this repo access: Package settings -> Manage Actions access -> Add repository
 # (orders-client, role Read).  (slide 25)
 permissions:
